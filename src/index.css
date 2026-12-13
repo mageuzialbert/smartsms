@@ -1,0 +1,799 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Screen only: a page printed from the dark theme comes out light. */
+@custom-variant dark {
+  @media screen {
+    &:is(.dark *) {
+      @slot;
+    }
+  }
+}
+
+/*
+ * Design tokens: flat neutral surfaces, iPAB blue brand accent.
+ *
+ * Surfaces, lines and text are neutral greys; the brand scale is kept for
+ * the primary action, focus, the current menu entry and the logo.
+ * White-label: a client theme replaces the values in this :root block
+ * (brand scale, ink, KPI colours) and the same names in the .dark block below. Components use the token names
+ * (brand-600, ink-muted, glass-panel …), never the hex values.
+ */
+:root {
+  /* Brand scale. */
+  --brand-50: #f3f7fe;
+  --brand-100: #eaf1fb;
+  --brand-200: #cfe0fc;
+  --brand-300: #a9c7f9;
+  --brand-400: #6fa3f8;
+  --brand-500: #3f84f5;
+  --brand-600: #1b6df3;
+  --brand-700: #1256d4;
+  --brand-800: #0a3fbf;
+  --brand-900: #062b8c;
+
+  /* Text. ink-soft is the lightest that still reads 4.5:1 on the canvas. */
+  --ink: #1d1d1b;
+  --ink-muted: #55554f;
+  --ink-soft: #6b6b65;
+
+  /* Semantic brand roles used across the screens. */
+  --brand: var(--brand-600);
+  --brand-strong: var(--brand-800);
+  --brand-soft: var(--brand-100);
+
+  /* Surfaces: a light grey canvas, white panels with a 1px line. The glass-* utility names are kept; they are solid now. */
+  --canvas: #f6f6f4;
+  --surface: #ffffff;
+  --surface-menu: #ffffff;
+  /* Hover and selected fills on white. */
+  --raised: #f4f4f2;
+  --raised-strong: #ebebe8;
+  --line: #e4e4e0;
+  --line-soft: #eeeeeb;
+
+  /* Dashboard KPI tiles. */
+  --kpi-1: #075985;
+  --kpi-2: #3730a3;
+  --kpi-3: #115e59;
+  --kpi-4: #065f46;
+
+  /* Alerts. Text variants are darker so small text keeps 4.5:1. */
+  --alert-red: #c0392b;
+  --alert-amber: #d68910;
+  --alert-green: #27ae60;
+
+  --radius: 0.5rem;
+
+  /* shadcn roles. */
+  --background: var(--canvas);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface-menu);
+  --popover-foreground: var(--ink);
+  --primary: var(--brand-600);
+  --primary-foreground: #ffffff;
+  --secondary: var(--raised-strong);
+  --secondary-foreground: var(--ink);
+  --muted: var(--raised);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--raised);
+  --accent-foreground: var(--ink);
+  --destructive: var(--alert-red);
+  --destructive-soft: #fdecea;
+  --warning: #9c5d0a;
+  --warning-soft: #fdf0d5;
+  --success: #1e7a46;
+  --success-soft: #e6f4ea;
+  --info: #075985;
+  --info-soft: #e3f1fa;
+  --border: var(--line);
+  /* Form field edges: 3:1 on white. */
+  --input: #949490;
+  --ring: var(--brand-600);
+
+  --chart-1: var(--brand-600);
+  --chart-2: var(--brand-400);
+  --chart-3: var(--kpi-3);
+  --chart-4: var(--ink-soft);
+  --chart-5: var(--brand-300);
+
+  --sidebar: var(--canvas);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--brand-600);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--raised-strong);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--brand-600);
+
+  --scrollbar-thumb: rgb(0 0 0 / 0.14);
+  --scrollbar-thumb-hover: rgb(0 0 0 / 0.24);
+}
+
+/*
+ * Dark theme (lib/theme.ts puts .dark on <html>): the same token names, on the screen only.
+ * The brand scale is turned around: low steps are dark tints and high steps light text, so
+ * bg-brand-100 stays a tint and text-brand-700 stays readable. The fill (brand-600) is a
+ * lighter blue with dark text on it (primary-foreground). Text pairs below are 4.5:1 or more.
+ */
+@media screen {
+  .dark {
+    color-scheme: dark;
+
+    --brand-50: #0e1a30;
+    --brand-100: #12223f;
+    --brand-200: #1a3360;
+    --brand-300: #234785;
+    --brand-400: #2f5fb0;
+    --brand-500: #4a82e6;
+    --brand-600: #6fa3f8;
+    --brand-700: #8bb5fa;
+    --brand-800: #b0cdfc;
+    --brand-900: #dbe8fe;
+
+    --ink: #ecece8;
+    --ink-muted: #b3b3ab;
+    --ink-soft: #97978f;
+
+    --canvas: #131312;
+    --surface: #1b1b19;
+    --surface-menu: #222220;
+    --raised: #242422;
+    --raised-strong: #2d2d2a;
+    --line: #34342f;
+    --line-soft: #2a2a27;
+
+    /* Light tints: icons on a /10 tint; the superadmin tiles use a /20 tint under white text. */
+    --kpi-1: #6cb8e6;
+    --kpi-2: #a09ef2;
+    --kpi-3: #5cc4b5;
+    --kpi-4: #5cc99b;
+
+    --alert-red: #ef6a60;
+    --alert-amber: #e3a44c;
+    --alert-green: #4cc27e;
+
+    --primary-foreground: #0a1a2f;
+    --destructive-soft: #3b1f1c;
+    --warning: #e3a44c;
+    --warning-soft: #3a2b12;
+    --success: #5bc98b;
+    --success-soft: #16301f;
+    --info: #66b5ea;
+    --info-soft: #14293a;
+    /* Field edges: 3:1 on the surface. */
+    --input: #6f6f68;
+
+    --scrollbar-thumb: rgb(255 255 255 / 0.16);
+    --scrollbar-thumb-hover: rgb(255 255 255 / 0.28);
+  }
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /*
+   * Type scale for screen text (text-caption … text-hero). Size only, like the pixel values it replaced:
+   * line height comes from leading-* or the parent. Tailwind's text-xs/sm/base keep their own line heights.
+   */
+  --text-caption: 0.6875rem; /* 11px: counters, badges, uppercase column heads */
+  --text-meta: 0.75rem; /* 12px: secondary lines, hints, help text */
+  --text-body: 0.8125rem; /* 13px: screen text, labels, table cells, menus */
+  --text-emphasis: 0.875rem; /* 14px: field text, values to notice */
+  --text-title: 0.9375rem; /* 15px: card and section titles, line totals */
+  --text-heading: 1.125rem; /* 18px: panel titles */
+  --text-display: 1.25rem; /* 20px */
+  --text-figure: 1.5rem; /* 24px: KPI figures, total payable */
+  --text-hero: 1.75rem; /* 28px: the Home greeting */
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-200: var(--brand-200);
+  --color-brand-300: var(--brand-300);
+  --color-brand-400: var(--brand-400);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+  --color-brand-800: var(--brand-800);
+  --color-brand-900: var(--brand-900);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-soft: var(--ink-soft);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-raised-strong: var(--raised-strong);
+  --color-kpi-1: var(--kpi-1);
+  --color-kpi-2: var(--kpi-2);
+  --color-kpi-3: var(--kpi-3);
+  --color-kpi-4: var(--kpi-4);
+  --color-alert-red: var(--alert-red);
+  --color-alert-amber: var(--alert-amber);
+  --color-alert-green: var(--alert-green);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Flat: borders carry the structure; shadows only lift menus and sheets off the page. */
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.04);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.05);
+  --shadow-glass: 0 1px 2px rgb(0 0 0 / 0.04);
+  --shadow-glass-hover: 0 2px 6px rgb(0 0 0 / 0.06);
+  --shadow-glass-btn: 0 1px 2px rgb(0 0 0 / 0.08);
+  --shadow-nav-active: none;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.05);
+  --shadow-pop: 0 12px 32px -8px rgb(0 0 0 / 0.16), 0 2px 6px rgb(0 0 0 / 0.05);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "ss01";
+    overflow-x: hidden;
+  }
+  ::selection {
+    background: var(--brand-200);
+    color: var(--ink);
+  }
+}
+
+/* ── Surfaces ───────────────────────────────────────────────────────────── */
+
+/* Named "glass" from the first draft; solid white panels with a line now (no blur: cheaper to paint). */
+@utility glass-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-xs);
+}
+
+@utility glass-panel-heavy {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-pop);
+}
+
+@utility glass-input {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover {
+    border-color: var(--input);
+  }
+  &:focus,
+  &:focus-visible,
+  &[data-state="open"] {
+    outline: none;
+    border-color: var(--brand-600);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-600) 20%, transparent);
+  }
+}
+
+/* Flyout and account menus. */
+@utility menu-surface {
+  background: var(--surface-menu);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-pop);
+}
+
+@utility row-hover {
+  &:hover {
+    background: var(--raised);
+  }
+}
+
+/* ── Scrolling ──────────────────────────────────────────────────────────── */
+
+@utility scrollbar-warm {
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 99px;
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Fade the edges of the scrolling menu so it is clear there is more above/below. */
+@utility nav-scroll {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12px, #000 calc(100% - 20px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 12px, #000 calc(100% - 20px), transparent 100%);
+}
+
+/* ── Sidebar tree ───────────────────────────────────────────────────────── */
+
+/* Height-animating accordion; closed groups are hidden from tab order and screen readers. */
+@utility tree-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.26s;
+
+  &[data-open="true"] {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition:
+      grid-template-rows 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s;
+  }
+  & > div {
+    overflow: hidden;
+    min-height: 0;
+  }
+}
+
+/* Folder-tree connectors: one vertical rail, one short branch per page. */
+@utility tree-children {
+  position: relative;
+  margin: 4px 0 6px 21px;
+  padding: 0 0 0 16px;
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 16px;
+    width: 1px;
+    background: var(--line);
+  }
+}
+
+@utility tree-child {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: -16px;
+    top: 50%;
+    width: 10px;
+    height: 1px;
+    background: var(--line);
+    transition: background 0.15s ease;
+  }
+  &:hover::before {
+    background: var(--input);
+  }
+  &:has([aria-current="page"])::before {
+    background: var(--brand-600);
+  }
+}
+
+@utility tree-child-link {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--ink-muted);
+  text-align: left;
+  font-size: --theme(--text-body);
+  font-weight: 500;
+  line-height: 1.35;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease,
+    border-color 0.15s ease;
+
+  &:hover {
+    color: var(--ink);
+    background: var(--raised-strong);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--brand-600);
+    outline-offset: 1px;
+  }
+  &[aria-current="page"] {
+    color: var(--ink);
+    font-weight: 600;
+    background: var(--surface);
+    border-color: var(--line);
+  }
+}
+
+/* ── Motion ─────────────────────────────────────────────────────────────── */
+
+/*
+ * Announcement bar under the top bar. The track starts one box-width to the
+ * right (--ticker-start), so the text enters at the right edge, crosses, and
+ * fades out on the left. Reduced motion: static text.
+ */
+@keyframes ticker {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@utility ticker-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 32px, #000 calc(100% - 32px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 32px, #000 calc(100% - 32px), transparent 100%);
+}
+
+@utility ticker-track {
+  padding-left: var(--ticker-start, 100%);
+  animation: ticker var(--ticker-duration, 30s) linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    padding-left: 32px;
+    animation: none;
+  }
+}
+
+/*
+ * Page loading bar: a thin line at the very top while the next screen's code
+ * downloads. It waits 150ms, so a quick switch shows nothing, then creeps
+ * towards the end without reaching it: the real end is the new screen.
+ */
+@keyframes nav-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.9);
+  }
+}
+
+@utility nav-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: 2px;
+  background: var(--brand-600);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: nav-progress 6s cubic-bezier(0.1, 0.7, 0.2, 1) 150ms forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
+
+/*
+ * Touch screens: 16px text in fields so iOS does not zoom in on focus.
+ * Unlayered on purpose, so it wins over the text-body and text-emphasis utilities.
+ */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* The pin of the location picker (components/map-view.tsx). */
+.map-pin {
+  display: block;
+  width: 28px;
+  height: 28px;
+  border-radius: 50% 50% 50% 0;
+  background: var(--brand-600);
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
+  transform: rotate(-45deg) scale(0.8);
+  transform-origin: 50% 100%;
+}
+
+/*
+ * API documents: HTML rendered by the server from the classic docs
+ * templates (Bootstrap class names), restyled here.
+ */
+.api-docs {
+  color: var(--ink);
+  font-size: var(--text-emphasis);
+  line-height: 1.6;
+}
+.api-docs p {
+  margin: 0.5rem 0;
+}
+.api-docs .font-medium-2 {
+  font-weight: 600;
+}
+.api-docs .mt-4.mb-1.text-primary,
+.api-docs .fs-4 {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  font-size: var(--text-title);
+  font-weight: 800;
+  color: var(--ink);
+}
+.api-docs .mt-2.text-primary,
+.api-docs .fs-5 {
+  margin-top: 1rem;
+  font-size: var(--text-body);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.api-docs p.font-medium-2 {
+  margin-top: 1rem;
+  font-size: var(--text-body);
+  color: var(--ink-muted);
+}
+.api-docs pre {
+  margin: 0.5rem 0 1rem;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--raised);
+  padding: 0.75rem 1rem;
+  font-size: var(--text-body);
+  line-height: 1.55;
+}
+.api-docs pre code {
+  background: none;
+  padding: 0;
+  color: var(--ink);
+  white-space: pre;
+}
+.api-docs code {
+  border-radius: 0.25rem;
+  background: var(--raised);
+  padding: 0.05rem 0.3rem;
+  font-size: 0.92em;
+}
+.api-docs .table-responsive {
+  overflow-x: auto;
+}
+.api-docs table {
+  width: 100%;
+  margin: 0.5rem 0 1rem;
+  border-collapse: collapse;
+  font-size: var(--text-body);
+}
+.api-docs th {
+  border-bottom: 1px solid var(--line);
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  text-align: left;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.api-docs td {
+  border-bottom: 1px solid var(--line-soft);
+  padding: 0.6rem 0.75rem 0.6rem 0;
+  vertical-align: top;
+}
+.api-docs .badge {
+  display: inline-block;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  padding: 0.1rem 0.5rem;
+  font-size: var(--text-meta);
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--brand-700);
+}
+.api-docs .badge.bg-secondary {
+  background: var(--raised-strong);
+  color: var(--ink-muted);
+}
+.api-docs .text-danger {
+  color: var(--destructive);
+}
+
+/* Printing a page (e.g. an invoice) prints only its .print-area, without the app shell. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    box-shadow: none !important;
+    background: white !important;
+    color: black !important;
+  }
+}
+
+/*
+ * The invoice document (InvoiceSheet). iPAB's house "Professional" invoice
+ * layout, in this app's blue:
+ * centred brand name, docbox with status and number, uppercase eyebrows, a
+ * banded item table, a right-hand totals block, a faint status watermark and a
+ * "thank you" footer. Its own type sizes, because it is a printed page.
+ */
+.pro-invoice {
+  position: relative;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 36px 40px 28px;
+  overflow: hidden;
+  background: #fff;
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: left;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.pro-invoice table { width: 100%; border-collapse: collapse; }
+.pro-invoice th, .pro-invoice td { padding: 0; vertical-align: top; text-align: left; }
+.pro-invoice .pi-watermark {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+.pro-invoice .pi-watermark span {
+  transform: rotate(-45deg);
+  white-space: nowrap;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--brand-900);
+  opacity: 0.045;
+}
+.pro-invoice .pi-content { position: relative; z-index: 1; }
+.pro-invoice .pi-head { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 8px; align-items: start; }
+.pro-invoice .pi-center { grid-column: 2; text-align: center; }
+.pro-invoice .pi-logo { display: block; height: 48px; width: auto; margin: 0 auto 10px; }
+.pro-invoice .pi-brand { margin: 0 0 6px; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; color: var(--brand-900); overflow-wrap: anywhere; }
+.pro-invoice .pi-brand-light { font-weight: 300; color: var(--brand-600); }
+.pro-invoice .pi-brand-info { font-size: 10px; line-height: 1.6; color: var(--ink-soft); white-space: pre-line; }
+.pro-invoice .pi-docbox { text-align: right; }
+.pro-invoice .pi-doc-title { margin: 0 0 5px; font-size: 10px; font-weight: 300; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); }
+.pro-invoice .pi-status { margin: 0 0 5px; font-size: 10px; font-weight: 700; }
+.pro-invoice .pi-status-paid { color: var(--success); }
+.pro-invoice .pi-status-due { color: var(--destructive); }
+.pro-invoice .pi-status-cancelled { color: var(--ink-soft); }
+.pro-invoice .pi-doc-no { font-size: 14px; font-weight: 900; line-height: 1.25; color: var(--brand-700); }
+.pro-invoice .pi-doc-prefix { font-size: 10px; font-weight: 500; color: var(--ink-soft); }
+.pro-invoice .pi-rule { margin: 22px 0 24px; border-top: 1px solid var(--brand-200); }
+.pro-invoice .pi-details { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 0 0 26px; }
+.pro-invoice .pi-eyebrow { margin: 0 0 6px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brand-700); }
+.pro-invoice .pi-customer { font-size: 12px; line-height: 1.55; color: var(--ink-muted); overflow-wrap: anywhere; }
+.pro-invoice .pi-customer-name { font-size: 14px; font-weight: 600; color: var(--ink); }
+.pro-invoice .pi-meta { text-align: right; }
+.pro-invoice .pi-meta-line { margin: 0 0 3px; font-size: 12px; line-height: 1.45; color: var(--ink-muted); overflow-wrap: anywhere; }
+.pro-invoice .pi-v { font-weight: 500; color: var(--ink); }
+.pro-invoice .pi-lines { margin: 0 0 26px; }
+.pro-invoice .pi-lines thead th {
+  padding: 10px 4px;
+  border-top: 1px solid var(--brand-300);
+  border-bottom: 1px solid var(--brand-300);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--brand-800);
+  vertical-align: bottom;
+}
+.pro-invoice .pi-lines tbody td { padding: 10px 4px; border-bottom: 1px solid var(--line-soft); color: var(--ink-muted); }
+.pro-invoice .pi-lines .pi-sn { width: 6%; color: var(--ink-soft); }
+.pro-invoice .pi-lines .pi-r { padding-left: 14px; text-align: right; white-space: nowrap; }
+.pro-invoice .pi-lines .pi-amount { font-size: 13px; font-weight: 600; color: var(--ink); }
+.pro-invoice .pi-item-name { font-size: 13px; font-weight: 500; line-height: 1.4; color: var(--ink); }
+.pro-invoice .pi-item-meta { margin-top: 2px; font-size: 10.5px; line-height: 1.45; color: var(--ink-muted); }
+.pro-invoice .pi-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 0 0 26px; }
+.pro-invoice .pi-note-text { font-size: 11px; line-height: 1.6; color: var(--ink-muted); white-space: pre-line; overflow-wrap: anywhere; }
+.pro-invoice .pi-totals { grid-column: 2; width: 100%; max-width: 290px; margin-left: auto; }
+.pro-invoice .pi-totals td { padding: 5px 0; font-size: 12px; color: var(--ink-muted); vertical-align: baseline; }
+.pro-invoice .pi-totals td.pi-r { padding-left: 12px; text-align: right; white-space: nowrap; font-weight: 500; color: var(--ink); }
+.pro-invoice .pi-totals .pi-total td { padding-top: 9px; border-top: 2px solid var(--brand-900); font-size: 14px; font-weight: 700; color: var(--brand-900); }
+.pro-invoice .pi-totals .pi-total td.pi-r { font-size: 18px; color: var(--brand-900); }
+.pro-invoice .pi-totals .pi-due td, .pro-invoice .pi-totals .pi-due td.pi-r { font-weight: 700; color: var(--destructive); }
+.pro-invoice .pi-footer { padding-top: 18px; border-top: 1px dashed var(--line); text-align: center; }
+.pro-invoice .pi-thanks { font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-soft); }
+@media screen and (max-width: 560px) {
+  .pro-invoice { padding: 22px 16px 18px; }
+  .pro-invoice .pi-head { grid-template-columns: 1fr auto; }
+  .pro-invoice .pi-head .pi-side-empty { display: none; }
+  .pro-invoice .pi-center { grid-column: 1; text-align: left; }
+  .pro-invoice .pi-logo { height: 36px; margin-left: 0; }
+  .pro-invoice .pi-details, .pro-invoice .pi-summary { grid-template-columns: 1fr; }
+  .pro-invoice .pi-meta { text-align: left; }
+  .pro-invoice .pi-totals { grid-column: 1; }
+}
+@media print {
+  /* No page margin: that is where the browser prints its own header and footer (address, date,
+     title). The invoice keeps the same white border with its own padding instead. */
+  @page { size: A4; margin: 0; }
+  html, body { background: #fff !important; }
+  /* An invoice is always one page: pin it to the top of the sheet, whatever the app shell's layout. */
+  .pro-invoice.print-area { position: fixed; inset: 0 0 auto 0; }
+  .pro-invoice { max-width: none; margin: 0; padding: 12mm 12mm 14mm; border: 0 !important; border-radius: 0 !important; overflow: visible; }
+  .pro-invoice .pi-watermark { position: fixed; }
+  .pro-invoice tr { break-inside: avoid; }
+}
