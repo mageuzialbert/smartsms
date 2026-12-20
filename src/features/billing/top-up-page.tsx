@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import { Coins } from 'lucide-react'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 
 import { FormSection } from '@/components/form/form-kit'
 import { PageHeader } from '@/components/page-header'
 import { ErrorState, PageSkeleton } from '@/components/states'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -14,9 +13,13 @@ import { formatNumber } from '@/lib/format'
 import { useApiGet } from '@/lib/resource'
 import { cn } from '@/lib/utils'
 
-import { checkoutPath, tierFor, unitsFor, type TopUp } from './api'
+import { tierFor, unitsFor, type TopUp } from './api'
+import { MobilePayment } from './mobile-payment'
 
-/** /top-up: buy more SMS units at the plan's price per unit (Blade: customer/Accounts/top_up). */
+/**
+ * /top-up: buy more SMS units on one page: the amount, then the mobile
+ * number; the server works out the units and iPAB Pay sends the PIN prompt.
+ */
 export function TopUpPage() {
   const topUp = useApiGet<TopUp>('/top-up')
 
@@ -35,12 +38,12 @@ export function TopUpPage() {
 }
 
 function TopUpForm({ topUp }: { topUp: TopUp }) {
-  const navigate = useNavigate()
   const [text, setText] = useState('')
   const amount = Number(text.replace(/,/g, ''))
   const units = unitsFor(topUp.tiers, amount)
   const tier = tierFor(topUp.tiers, amount)
   const money = (value: number) => `${topUp.currency} ${formatNumber(value)}`.trim()
+  const total = units ? amount + (amount * topUp.tax_rate) / 100 : 0
 
   if (!topUp.has_subscription) {
     return (
@@ -64,47 +67,39 @@ function TopUpForm({ topUp }: { topUp: TopUp }) {
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_22rem]">
-      <FormSection
-        title="How much?"
-        icon={Coins}
-        description={topUp.balance === null ? 'Your plan has unlimited units.' : `You have ${formatNumber(topUp.balance)} units now.`}
-      >
-        <form
-          className="grid gap-4"
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (units) navigate(checkoutPath('top-up', undefined, amount))
-          }}
-        >
-          <div className="grid gap-1.5">
-            <Label htmlFor="top-up-amount" className="text-body font-semibold text-ink">
-              Amount{topUp.currency && ` (${topUp.currency})`}
-            </Label>
-            <Input
-              id="top-up-amount"
-              inputMode="decimal"
-              autoComplete="off"
-              value={text}
-              onChange={(event) => setText(event.target.value)}
-              aria-describedby="top-up-units"
-              className="h-12 text-heading font-bold tabular-nums"
-              placeholder="0"
-            />
-            <p id="top-up-units" aria-live="polite" className={cn('text-body', text && !units ? 'text-destructive' : 'text-ink-muted')}>
-              {!text
-                ? `From ${money(topUp.tiers[0]!.from)} to ${money(topUp.tiers[topUp.tiers.length - 1]!.to)}.`
-                : units
-                  ? `${formatNumber(units)} units at ${money(tier!.per_unit)} each.`
-                  : 'This amount is outside the price list.'}
-            </p>
-          </div>
-          <div className="flex justify-end">
-            <Button type="submit" disabled={!units} className="min-w-40">
-              Continue to payment
-            </Button>
-          </div>
-        </form>
-      </FormSection>
+      <div className="min-w-0">
+        <MobilePayment options={topUp} path="/checkout/top-up/pay" body={{ amount }} totalLabel={units ? money(total) : ''} back="/" disabled={!units}>
+          <FormSection
+            title="How much?"
+            icon={Coins}
+            description={topUp.balance === null ? 'Your plan has unlimited units.' : `You have ${formatNumber(topUp.balance)} units now.`}
+          >
+            <div className="grid gap-1.5">
+              <Label htmlFor="top-up-amount" className="text-body font-semibold text-ink">
+                Amount{topUp.currency && ` (${topUp.currency})`}
+              </Label>
+              <Input
+                id="top-up-amount"
+                inputMode="decimal"
+                autoComplete="off"
+                autoFocus
+                value={text}
+                onChange={(event) => setText(event.target.value)}
+                aria-describedby="top-up-units"
+                className="h-12 text-heading font-bold tabular-nums"
+                placeholder="0"
+              />
+              <p id="top-up-units" aria-live="polite" className={cn('text-body', text && !units ? 'text-destructive' : 'text-ink-muted')}>
+                {!text
+                  ? `From ${money(topUp.tiers[0]!.from)} to ${money(topUp.tiers[topUp.tiers.length - 1]!.to)}.`
+                  : units
+                    ? `${formatNumber(units)} units at ${money(tier!.per_unit)} each.${topUp.tax_rate > 0 ? ` Plus ${topUp.tax_rate}% tax.` : ''}`
+                    : 'This amount is outside the price list.'}
+              </p>
+            </div>
+          </FormSection>
+        </MobilePayment>
+      </div>
 
       <section className="glass-panel h-fit rounded-xl p-5">
         <h2 className="text-title font-extrabold text-ink">Price per unit</h2>

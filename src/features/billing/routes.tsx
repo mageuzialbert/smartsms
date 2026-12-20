@@ -1,18 +1,17 @@
-import type { RouteObject } from 'react-router'
+import { Navigate, type RouteObject } from 'react-router'
 
 import { RequirePermission } from '@/features/auth/require-permission'
 
 import type { CheckoutKind } from './api'
 
-const checkout = (kind: CheckoutKind) => async () => {
+const checkout = (kind: Exclude<CheckoutKind, 'top-up'>) => async () => {
   const { CheckoutPage } = await import('./checkout-page')
   return { Component: () => <CheckoutPage kind={kind} /> }
 }
 
 /**
  * Billing: plan, change plan, checkouts, top-up, invoices and pricing. Paths
- * mirror the Blade ones, so a payment provider sending the customer back to
- * a classic page and a React link to the same path both work.
+ * mirror the Blade ones, so old links keep working.
  */
 export const billingRoutes: RouteObject[] = [
   {
@@ -32,7 +31,8 @@ export const billingRoutes: RouteObject[] = [
         path: 'top-up',
         children: [
           { index: true, lazy: async () => ({ Component: (await import('./top-up-page')).TopUpPage }) },
-          { path: 'checkout', handle: { crumb: 'Checkout' }, lazy: checkout('top-up') },
+          // Old two-step address: the top-up is one page now.
+          { path: 'checkout', element: <Navigate to="/top-up" replace /> },
         ],
       },
       {

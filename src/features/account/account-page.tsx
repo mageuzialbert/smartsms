@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Building2, Camera, KeyRound, Link2, Loader2, Mail, ShieldCheck, Trash2, UserRound } from 'lucide-react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
@@ -11,6 +11,7 @@ import { applyServerErrors } from '@/components/form/form-utils'
 import { PageHeader } from '@/components/page-header'
 import { PageTabs } from '@/components/page-tabs'
 import { ErrorState, PageSkeleton } from '@/components/states'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -28,10 +29,18 @@ import { NotificationsList } from './notifications-list'
 /** /account: the signed-in customer's profile, business details, security and integrations (Blade: customer/Profile). */
 export function AccountPage() {
   const account = useApiGet<Account>('/account')
+  const session = useSession()
 
   return (
     <>
       <PageHeader eyebrow="Account" title="My profile" />
+      {session.sub_account_session && (
+        <Alert className="mb-4 rounded-xl">
+          <AlertDescription>
+            You are working on this account as {session.sub_account_session}. Only the account holder can change these settings.
+          </AlertDescription>
+        </Alert>
+      )}
       {account.isLoading && <PageSkeleton />}
       {account.error && (
         <div className="glass-panel rounded-xl">
@@ -73,6 +82,8 @@ interface ProfileValues {
   email: string
   timezone: string
   locale: string
+  /** Asked only when the email changes (it is the sign-in name). */
+  current_password: string
 }
 
 function ProfileTab({ account }: { account: Account }) {
@@ -86,15 +97,19 @@ function ProfileTab({ account }: { account: Account }) {
       email: user.email,
       timezone: user.timezone ?? '',
       locale: user.locale ?? options.languages[0]?.value ?? 'en',
+      current_password: '',
     },
   })
+  const email = useWatch({ control: form.control, name: 'email' })
+  const emailChanged = email.trim().toLowerCase() !== user.email.toLowerCase()
 
   const submit = form.handleSubmit((values) => {
     setFormError(null)
-    save.mutate(values, {
+    const body = emailChanged ? values : { ...values, current_password: undefined }
+    save.mutate(body as ProfileValues, {
       onSuccess: (result) => {
         toast.success(result.message)
-        form.reset(values)
+        form.reset({ ...values, current_password: '' })
       },
       onError: (error) => setFormError(applyServerErrors(form, error)),
     })
@@ -114,6 +129,17 @@ function ProfileTab({ account }: { account: Account }) {
             <TextField control={form.control} name="first_name" label="First name" required autoComplete="given-name" />
             <TextField control={form.control} name="last_name" label="Last name" autoComplete="family-name" />
             <TextField control={form.control} name="email" label="Email" type="email" required autoComplete="email" />
+            {emailChanged && (
+              <TextField
+                control={form.control}
+                name="current_password"
+                label="Current password"
+                type="password"
+                required
+                autoComplete="current-password"
+                description="Needed to change the email you sign in with."
+              />
+            )}
             <ComboboxField control={form.control} name="timezone" label="Time zone" required options={TIMEZONES} clearable={false} />
             <SelectField control={form.control} name="locale" label="Language" required options={options.languages} />
           </FormGrid>

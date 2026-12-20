@@ -1,68 +1,55 @@
-import { useState } from 'react'
-import { CreditCard, Loader2, Lock, UserRound } from 'lucide-react'
-import { Controller, useForm } from 'react-hook-form'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
+import { Loader2 } from 'lucide-react'
 
-import { ComboboxField, FormAlert, FormGrid, FormSection, TextField } from '@/components/form/form-kit'
 import { PageHeader } from '@/components/page-header'
 import { ErrorState, PageSkeleton } from '@/components/states'
-import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import { classicUrl, useSession } from '@/features/auth/session'
 import { errorMessage } from '@/lib/api'
 import { useApiAction, useApiGet } from '@/lib/resource'
-import { cn } from '@/lib/utils'
 
-import { paymentFields, submitClassicForm, type BillingDetails, type Checkout, type CheckoutKind } from './api'
+import { type Checkout, type CheckoutKind } from './api'
+import { MobilePayment } from './mobile-payment'
 
-const HEADINGS: Record<CheckoutKind, string> = {
+type ItemKind = Exclude<CheckoutKind, 'top-up'>
+
+const HEADINGS: Record<ItemKind, string> = {
   plan: 'Buy plan',
   renew: 'Renew plan',
-  'top-up': 'Top up',
   senderid: 'Pay for sender ID',
   number: 'Buy number',
   keyword: 'Buy keyword',
 }
 
-type Values = BillingDetails & { payment_methods: string }
-
 /**
- * Checkout for a plan, a renewal, a top-up, a sender ID, a number or a
- * keyword: the order, tax and total, the billing details and the gateway.
- * "Pay" posts a normal form to the classic payment endpoint, which hands
- * over to the gateway (Blade: Accounts/purchase, renew, checkout_top_up and
- * the …/pay pages).
+ * Checkout for a plan, a renewal, a sender ID, a number or a keyword: the
+ * order, tax and total, then mobile-money payment through iPAB Pay (the
+ * top-up has its own one-page form). A free item is confirmed instead.
  */
-export function CheckoutPage({ kind }: { kind: CheckoutKind }) {
+export function CheckoutPage({ kind }: { kind: ItemKind }) {
   const { uid } = useParams()
-  const [params] = useSearchParams()
-  const amount = params.get('amount')
-  const path = kind === 'top-up' ? '/checkout/top-up' : `/checkout/${kind}/${uid}`
-  const checkout = useApiGet<Checkout>(kind === 'top-up' && !amount ? null : path, kind === 'top-up' ? { amount } : undefined, { staleTime: 0 })
+  const checkout = useApiGet<Checkout>(`/checkout/${kind}/${uid}`, undefined, { staleTime: 0 })
 
   return (
     <>
       <PageHeader eyebrow="Billing" title={HEADINGS[kind]} />
-      {kind === 'top-up' && !amount && (
-        <Alert className="rounded-xl">
-          <AlertDescription>
-            Choose an amount first.{' '}
-            <Link to="/top-up" className="font-semibold underline">
-              Top up
-            </Link>
-          </AlertDescription>
-        </Alert>
-      )}
       {checkout.isLoading && <PageSkeleton />}
       {checkout.error && (
         <div className="glass-panel rounded-xl">
           <ErrorState error={checkout.error} onRetry={() => checkout.refetch()} />
         </div>
       )}
-      {checkout.data && (checkout.data.free ? <FreeCheckout checkout={checkout.data} uid={uid!} /> : <PaidCheckout checkout={checkout.data} />)}
+      {checkout.data &&
+        (checkout.data.free ? (
+          <FreeCheckout checkout={checkout.data} uid={uid!} />
+        ) : (
+          <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
+            <div className="min-w-0">
+              <MobilePayment options={checkout.data} path={`/checkout/${kind}/${uid}/pay`} totalLabel={checkout.data.total_label} back={checkout.data.back} />
+            </div>
+            <OrderSummary checkout={checkout.data} />
+          </div>
+        ))}
     </>
   )
 }
@@ -89,104 +76,6 @@ function OrderSummary({ checkout }: { checkout: Checkout }) {
         </div>
       </dl>
     </aside>
-  )
-}
-
-function PaidCheckout({ checkout }: { checkout: Checkout }) {
-  const session = useSession()
-  const [sending, setSending] = useState(false)
-  const form = useForm<Values>({
-    defaultValues: {
-      first_name: checkout.billing.first_name ?? '',
-      last_name: checkout.billing.last_name ?? '',
-      email: checkout.billing.email ?? '',
-      phone: checkout.billing.phone ?? '',
-      address: checkout.billing.address ?? '',
-      city: checkout.billing.city ?? '',
-      postcode: checkout.billing.postcode ?? '',
-      country: checkout.billing.country ?? '',
-      payment_methods: checkout.payment_methods.length === 1 ? checkout.payment_methods[0]!.value : '',
-    },
-  })
-  const countries = checkout.countries.map((name) => ({ value: name, label: name }))
-  const required = { required: 'Required' }
-
-  const submit = form.handleSubmit((values) => {
-    setSending(true)
-    submitClassicForm(classicUrl(session, checkout.action), paymentFields(checkout, values))
-  })
-
-  return (
-    <form onSubmit={submit} noValidate className="grid gap-4 lg:grid-cols-[1fr_20rem]">
-      <div className="grid min-w-0 gap-4">
-        <FormSection title="Billing details" icon={UserRound} description="Shown on the invoice.">
-          <FormGrid columns={2}>
-            <TextField control={form.control} name="first_name" label="First name" required rules={required} autoComplete="given-name" />
-            <TextField control={form.control} name="last_name" label="Last name" autoComplete="family-name" />
-            <TextField control={form.control} name="email" label="Email" type="email" required rules={required} autoComplete="email" />
-            <TextField
-              control={form.control}
-              name="phone"
-              label="Phone"
-              required
-              rules={{ required: 'Required', pattern: { value: /^\+?\d{6,15}$/, message: 'Digits only, with the country code' } }}
-              inputMode="tel"
-              autoComplete="tel"
-            />
-            <TextField control={form.control} name="address" label="Address" required rules={required} autoComplete="street-address" className="sm:col-span-2" />
-            <TextField control={form.control} name="city" label="City" required rules={required} autoComplete="address-level2" />
-            <TextField control={form.control} name="postcode" label="Postcode" autoComplete="postal-code" />
-            <ComboboxField control={form.control} name="country" label="Country" required options={countries} clearable={false} rules={required} />
-          </FormGrid>
-        </FormSection>
-
-        <FormSection title="Pay with" icon={CreditCard}>
-          {checkout.payment_methods.length === 0 ? (
-            <FormAlert message="No payment method is available. Contact support." />
-          ) : (
-            <Controller
-              control={form.control}
-              name="payment_methods"
-              rules={{ required: 'Choose how to pay' }}
-              render={({ field, fieldState }) => (
-                <div className="grid gap-2">
-                  <RadioGroup value={field.value} onValueChange={field.onChange} className="grid gap-2 sm:grid-cols-2" aria-label="Payment method">
-                    {checkout.payment_methods.map((method) => (
-                      <Label
-                        key={method.value}
-                        className={cn(
-                          'flex cursor-pointer items-center gap-3 rounded-lg border border-line bg-card px-4 py-3 text-body font-semibold text-ink transition hover:border-input',
-                          field.value === method.value && 'border-brand-600 bg-brand-soft',
-                        )}
-                      >
-                        <RadioGroupItem value={method.value} />
-                        {method.label}
-                      </Label>
-                    ))}
-                  </RadioGroup>
-                  {fieldState.error && <p className="text-meta font-medium text-destructive">{fieldState.error.message}</p>}
-                </div>
-              )}
-            />
-          )}
-        </FormSection>
-
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <p className="mr-auto flex items-center gap-1.5 text-meta text-ink-soft">
-            <Lock className="size-3.5" aria-hidden />
-            You finish paying on the payment provider's page.
-          </p>
-          <Button asChild variant="ghost">
-            <Link to={checkout.back}>Cancel</Link>
-          </Button>
-          <Button type="submit" disabled={sending || checkout.payment_methods.length === 0} className="min-w-40">
-            {sending && <Loader2 className="animate-spin" />}
-            Pay {checkout.total_label}
-          </Button>
-        </div>
-      </div>
-      <OrderSummary checkout={checkout} />
-    </form>
   )
 }
 

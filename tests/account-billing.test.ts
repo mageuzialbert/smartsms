@@ -3,7 +3,7 @@ import { test } from 'node:test'
 
 import { permissionDefaults, togglePermissions } from '../src/features/account/permissions.ts'
 import { informationValues } from '../src/features/account/api.ts'
-import { checkoutPath, limitLabel, paymentFields, planFeatures, tierFor, unitsFor } from '../src/features/billing/api.ts'
+import { checkoutPath, limitLabel, localPhone, normalizePhone, operatorFor, planFeatures, tierFor, unitsFor } from '../src/features/billing/api.ts'
 
 const tiers = [
   { from: 1000, to: 50000, per_unit: 20 },
@@ -20,22 +20,25 @@ test('unitsFor picks the tier like the server and rounds', () => {
   assert.equal(tierFor([{ from: 1, to: 10, per_unit: 0 }], 5), null)
 })
 
-test('paymentFields posts the token, the details, the gateway and item fields', () => {
-  const fields = paymentFields(
-    { csrf_token: 'tok', fields: { sms_unit: '50', balance: '1000' } },
-    { first_name: ' Juma ', last_name: null, email: 'a@b.c', phone: '255700', address: 'x', city: 'y', postcode: null, country: 'Tanzania', payment_methods: 'offline_payment' },
-  )
-  assert.deepEqual(fields[0], ['_token', 'tok'])
-  assert.deepEqual(fields[1], ['first_name', 'Juma'])
-  assert.deepEqual(fields[2], ['last_name', ''])
-  assert.deepEqual(fields.at(-3), ['payment_methods', 'offline_payment'])
-  assert.deepEqual(fields.slice(-2), [['sms_unit', '50'], ['balance', '1000']])
+test('phone numbers are normalised and their network guessed like the server', () => {
+  assert.equal(normalizePhone('+255 754 000 111'), '255754000111')
+  assert.equal(normalizePhone('0754000111'), '255754000111')
+  assert.equal(normalizePhone('754000111'), '255754000111')
+  assert.equal(normalizePhone('255254000111'), null)
+  assert.equal(normalizePhone('0754'), null)
+  assert.equal(operatorFor('0754000111'), 'mpesa')
+  assert.equal(operatorFor('0715000111'), 'mixx')
+  assert.equal(operatorFor('0687000111'), 'airtel')
+  assert.equal(operatorFor('0622000111'), 'halopesa')
+  assert.equal(operatorFor('0800000111'), null)
+  assert.equal(localPhone('255754000111'), '0754 000 111')
+  assert.equal(localPhone(null), '')
 })
 
 test('checkoutPath mirrors the classic addresses', () => {
   assert.equal(checkoutPath('plan', 'p1'), '/subscriptions/p1/purchase')
   assert.equal(checkoutPath('renew', 's1'), '/subscriptions/s1/renew')
-  assert.equal(checkoutPath('top-up', undefined, 2500), '/top-up/checkout?amount=2500')
+  assert.equal(checkoutPath('top-up'), '/top-up')
   assert.equal(checkoutPath('senderid', 'x'), '/senderid/x/pay')
 })
 

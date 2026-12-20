@@ -48,7 +48,19 @@ export interface Subscription {
 
 export type CheckoutKind = 'plan' | 'renew' | 'top-up' | 'senderid' | 'number' | 'keyword'
 
-export interface Checkout {
+/** How a checkout page offers mobile payment (CheckoutController / BillingController@topUp). */
+export interface PaymentOptions {
+  /** False while iPAB Pay is switched off or not set up: show a notice, not the Pay button. */
+  payable: boolean
+  /** The customer's own number (255XXXXXXXXX), to pre-fill. */
+  phone: string | null
+  operator: Operator | null
+  operators: { value: Operator; label: string }[]
+}
+
+export type Operator = 'mpesa' | 'mixx' | 'airtel' | 'halopesa'
+
+export interface Checkout extends PaymentOptions {
   kind: CheckoutKind
   title: string
   description: string
@@ -60,41 +72,44 @@ export interface Checkout {
   tax_label: string
   total_label: string
   units: number | null
-  /** Classic (Blade) path the payment form posts to. */
-  action: string
-  /** Extra hidden fields for that form (top-up: sms_unit, balance). */
-  fields: Record<string, string>
   /** Where "Cancel" goes. */
   back: string
-  payment_methods: { value: string; label: string }[]
-  billing: BillingDetails
-  countries: string[]
-  csrf_token: string
 }
 
-export interface BillingDetails {
-  first_name: string
-  last_name: string | null
-  email: string
-  phone: string | null
-  address: string | null
-  city: string | null
-  postcode: string | null
-  country: string | null
-}
-
-export interface TopUp {
+export interface TopUp extends PaymentOptions {
   has_subscription: boolean
   /** Null when the plan has unlimited units. */
   balance: number | null
   currency: string
   tiers: CreditTier[]
+  tax_rate: number
 }
 
 export interface CreditTier {
   from: number
   to: number
   per_unit: number
+}
+
+export type PaymentStatus = 'pending' | 'successful' | 'failed'
+
+/** A mobile-money payment (PaymentController@payload). */
+export interface Payment {
+  uid: string
+  kind: CheckoutKind
+  title: string
+  status: PaymentStatus
+  /** Paid and applied; false while an admin still has to finish a paid order. */
+  delivered: boolean
+  total: number
+  units: number | null
+  phone: string
+  operator: Operator
+  operator_label: string
+  receipt: string | null
+  failure_reason: string | null
+  invoice_uid: string | null
+  created_at: string | null
 }
 
 export interface InvoiceRow {
@@ -192,45 +207,42 @@ export function planFeatures(plan: PlanSummary): string[] {
   ]
 }
 
-/**
- * The fields the classic payment form expects (Blade PayPaymentRequest and
- * the top-up checkout), in posting order: the session token, the billing
- * details, the chosen gateway and any hidden fields of the item.
- */
-export function paymentFields(checkout: Pick<Checkout, 'csrf_token' | 'fields'>, values: BillingDetails & { payment_methods: string }): [string, string][] {
-  const fields: [string, string][] = [['_token', checkout.csrf_token]]
-  const order: (keyof BillingDetails | 'payment_methods')[] = ['first_name', 'last_name', 'email', 'phone', 'address', 'city', 'postcode', 'country', 'payment_methods']
-  for (const key of order) fields.push([key, (values[key] ?? '').toString().trim()])
-  for (const [key, value] of Object.entries(checkout.fields)) fields.push([key, value])
-  return fields
+/** 255XXXXXXXXX for a Tanzanian mobile number, else null (PaymentService::normalizePhone). */
+export function normalizePhone(input: string): string | null {
+  let digits = input.replace(/\D/g, '')
+  if (digits.startsWith('0')) digits = `255${digits.slice(1)}`
+  else if (digits.length === 9) digits = `255${digits}`
+  return /^255[67]\d{8}$/.test(digits) ? digits : null
 }
 
-/** Sends the browser to the classic payment endpoint with a normal form POST, so every gateway keeps working. */
-export function submitClassicForm(url: string, fields: [string, string][]): void {
-  const form = document.createElement('form')
-  form.method = 'post'
-  form.action = url
-  form.style.display = 'none'
-  for (const [name, value] of fields) {
-    const input = document.createElement('input')
-    input.type = 'hidden'
-    input.name = name
-    input.value = value
-    form.appendChild(input)
-  }
-  document.body.appendChild(form)
-  form.submit()
+/** The network a Tanzanian number belongs to, from its prefix (PaymentService::operatorFor). */
+export function operatorFor(input: string): Operator | null {
+  const phone = normalizePhone(input)
+  if (!phone) return null
+  const prefix = phone.slice(3, 5)
+  if (['74', '75', '76'].includes(prefix)) return 'mpesa'
+  if (['65', '67', '71', '77'].includes(prefix)) return 'mixx'
+  if (['68', '69', '78'].includes(prefix)) return 'airtel'
+  if (['61', '62'].includes(prefix)) return 'halopesa'
+  return null
+}
+
+/** "0754 000 111" for 255754000111. */
+export function localPhone(phone: string | null): string {
+  if (!phone) return ''
+  const local = phone.startsWith('255') ? `0${phone.slice(3)}` : phone
+  return local.replace(/^(\d{4})(\d{3})(\d{3})$/, '$1 $2 $3')
 }
 
 /** Where a checkout of this kind is opened in the app. */
-export function checkoutPath(kind: CheckoutKind, uid?: string, amount?: number): string {
+export function checkoutPath(kind: CheckoutKind, uid?: string): string {
   switch (kind) {
     case 'plan':
       return `/subscriptions/${uid}/purchase`
     case 'renew':
       return `/subscriptions/${uid}/renew`
     case 'top-up':
-      return `/top-up/checkout?amount=${amount ?? ''}`
+      return '/top-up'
     case 'senderid':
       return `/senderid/${uid}/pay`
     case 'number':
