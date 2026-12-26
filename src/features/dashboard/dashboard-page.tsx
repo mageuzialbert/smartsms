@@ -117,27 +117,27 @@ function Dashboard({ data }: { data: DashboardData }) {
       <Announcements items={data.announcements} />
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <section className="glass-panel grid content-start gap-3 rounded-xl p-5">
+        <section className="hero-panel grid content-start gap-3 rounded-xl p-5">
           <div className="flex items-center gap-3">
-            <span className="flex size-10 items-center justify-center rounded-lg bg-brand-soft text-brand-strong">
+            <span className="flex size-10 items-center justify-center rounded-lg bg-white/15 ring-1 ring-white/25 ring-inset">
               <MessageSquareText className="size-5" />
             </span>
             <div>
-              <p className="text-meta font-medium text-ink-soft">SMS balance</p>
-              <p className="text-figure font-semibold text-ink tabular-nums">
+              <p className="text-meta font-medium text-white/85">SMS balance</p>
+              <p className="text-figure font-semibold tabular-nums">
                 {units === null ? '—' : units === '-1' ? 'Unlimited' : formatNumber(Number(units))}
-                {units !== null && units !== '-1' && <span className="ml-1.5 text-body font-medium text-ink-soft">units</span>}
+                {units !== null && units !== '-1' && <span className="ml-1.5 text-body font-medium text-white/85">units</span>}
               </p>
             </div>
           </div>
-          <Button asChild variant="outline" size="sm" className="justify-self-start">
+          <Button asChild variant="outline" size="sm" className="justify-self-start border-transparent text-ink">
             <Link to="/top-up">Top up</Link>
           </Button>
         </section>
 
-        <section className="glass-panel grid content-start gap-3 rounded-xl p-5">
+        <section className="tint-panel grid content-start gap-3 rounded-xl p-5">
           <div className="flex items-center gap-3">
-            <span className="flex size-10 items-center justify-center rounded-lg bg-brand-soft text-brand-strong">
+            <span className="flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
               <CreditCard className="size-5" />
             </span>
             <div className="min-w-0">
@@ -184,24 +184,25 @@ function Dashboard({ data }: { data: DashboardData }) {
           title="Sending"
           icon={Send}
           stats={[
-            can('view_reports') && { label: 'Delivered', value: delivered, of: total, to: '/reports/all?status=Delivered' },
-            can('view_reports') && { label: 'Failed', value: data.messages.failed, of: total, to: '/reports/all?status=failed' },
-            can('view_reports') && { label: 'Campaigns running', value: data.campaigns.running, of: data.campaigns.total, to: '/reports/campaigns' },
-            can('sms_template') && { label: 'Templates', value: data.templates, to: '/templates' },
+            can('view_reports') && { label: 'Delivered', value: delivered, of: total, to: '/reports/all?status=Delivered', tone: 'bg-success' },
+            can('view_reports') && { label: 'Failed', value: data.messages.failed, of: total, to: '/reports/all?status=failed', tone: 'bg-destructive' },
+            can('view_reports') && { label: 'Campaigns running', value: data.campaigns.running, of: data.campaigns.total, to: '/reports/campaigns', tone: 'bg-brand' },
+            can('sms_template') && { label: 'Templates', value: data.templates, to: '/templates', tone: 'bg-kpi-2' },
           ]}
         />
         <StatPanel
           title="Audience"
           icon={Users}
           stats={[
-            can('view_contact_group') && { label: 'Contact groups', value: data.groups, to: '/contacts' },
+            can('view_contact_group') && { label: 'Contact groups', value: data.groups, to: '/contacts', tone: 'bg-kpi-2' },
             can('view_contact_group') && {
               label: 'Contacts',
               value: data.contacts,
               to: '/contacts',
+              tone: 'bg-brand',
               note: data.contacts_new > 0 ? `+${formatNumber(data.contacts_new)} in 30 days` : undefined,
             },
-            can('view_blacklist') && { label: 'Blacklisted', value: data.blacklist, to: '/blacklists' },
+            can('view_blacklist') && { label: 'Blacklisted', value: data.blacklist, to: '/blacklists', tone: 'bg-ink-soft' },
           ]}
         />
       </div>
@@ -211,7 +212,8 @@ function Dashboard({ data }: { data: DashboardData }) {
   )
 }
 
-type Stat = { label: string; value: number; of?: number; to: string; note?: string }
+/** `tone` is the colour of the tile's marker (a background class). */
+type Stat = { label: string; value: number; of?: number; to: string; note?: string; tone: string }
 
 const COLUMNS = ['', 'sm:grid-cols-1', 'sm:grid-cols-2', 'sm:grid-cols-3', 'sm:grid-cols-4']
 
@@ -222,17 +224,22 @@ function StatPanel({ title, icon: Icon, stats }: { title: string; icon: LucideIc
   return (
     <section className="glass-panel rounded-xl p-5" aria-label={title}>
       <h2 className="flex items-center gap-2 text-meta font-semibold tracking-wide text-ink-soft uppercase">
-        <Icon className="size-4" aria-hidden />
+        <span className="flex size-7 items-center justify-center rounded-md bg-brand-soft text-brand-strong">
+          <Icon className="size-4" aria-hidden />
+        </span>
         {title}
       </h2>
-      <div className={`mt-3 grid grid-cols-2 gap-x-4 gap-y-4 ${COLUMNS[shown.length] ?? 'sm:grid-cols-4'}`}>
+      <div className={`mt-3 grid grid-cols-2 gap-3 ${COLUMNS[shown.length] ?? 'sm:grid-cols-4'}`}>
         {shown.map((stat) => (
           <Link
             key={stat.label}
             to={stat.to}
-            className="-m-2 grid content-start gap-0.5 rounded-lg p-2 transition-colors hover:bg-raised focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="grid content-start gap-0.5 rounded-lg border border-transparent bg-brand-50 p-3 transition-colors hover:border-brand-200 hover:bg-brand-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
-            <span className="text-meta font-medium text-ink-muted">{stat.label}</span>
+            <span className="flex items-center gap-1.5 text-meta font-medium text-ink-muted">
+              <span aria-hidden className={`size-2 shrink-0 rounded-full ${stat.tone}`} />
+              {stat.label}
+            </span>
             <span className="text-figure font-extrabold text-ink tabular-nums">{formatNumber(stat.value)}</span>
             {(stat.of !== undefined || stat.note) && (
               <span className="text-meta text-ink-soft tabular-nums">{stat.of !== undefined ? `of ${formatNumber(stat.of)}` : stat.note}</span>

@@ -14,17 +14,17 @@ export function DeliveryCard({ title, delivered, inTransit, notDelivered }: { ti
       <h2 id="delivery-heading" className="text-meta font-medium text-ink-soft">
         {title}
       </h2>
-      <p className="text-figure font-semibold text-ink tabular-nums">
+      <p className="text-figure font-semibold text-brand-strong tabular-nums">
         {total ? `${Math.round((delivered / total) * 100)}%` : '—'}
         <span className="ml-1.5 text-body font-medium text-ink-soft">delivered</span>
       </p>
       <div
-        className="flex h-2 overflow-hidden rounded-full bg-ink-muted/10"
+        className="flex h-2.5 overflow-hidden rounded-full bg-brand-100"
         role="img"
         aria-label={`${formatNumber(delivered)} delivered, ${formatNumber(inTransit)} on the way and ${formatNumber(notDelivered)} not delivered, of ${formatNumber(total)} messages`}
       >
-        <div className="h-2 bg-[var(--chart-1)]" style={{ width: share(delivered) }} />
-        <div className="h-2 bg-[var(--chart-1)] opacity-35" style={{ width: share(inTransit) }} />
+        <div className="h-full bg-linear-to-r from-brand-strong to-[var(--chart-1)]" style={{ width: share(delivered) }} />
+        <div className="h-full bg-[var(--chart-1)] opacity-35" style={{ width: share(inTransit) }} />
       </div>
       <ul className="grid gap-1 text-meta text-ink-muted tabular-nums">
         <li className="flex items-center gap-2">

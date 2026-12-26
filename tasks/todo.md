@@ -20,9 +20,21 @@
 - [x] Messages header (centred avatar and sender), caption, iOS bubble, decorative input bar; thread scrolls inside the screen
 - [x] `npm run check`
 - [x] Browser screenshots: SMS short/long/tag, placeholders, voice, dark theme
+- [x] Deployed to the VPS (`/home/ipab-smartsms/spa`) 2026-12-26 from commit 55dd459, built in a clean checkout; previous page kept at `/root/smartsms-spa-index.prev.html`, old assets left in place
 
 ## Review
 
 - Only the Preview card changed (`preview.tsx`, six phone tokens in `index.css`); Summary, props and hooks are as before.
 - The phone is sized by height (`clamp(26rem, 100dvh - 27rem, 33rem)`) so the Summary stays in view under the sticky column on short windows.
 - Checked in a temporary harness page (removed afterwards) rendering `ComposerPreview` alone in every state, light and dark. Not checked inside the signed-in composer page: the local backend (port 8130) was not running.
+
+# iPAB colours on the dashboard cards (2026-12-26)
+
+- [x] Balance card in iPAB blue with the logo's rings (`hero-panel`), plan card with a brand wash (`tint-panel`)
+- [x] Delivery card: brand figure and gradient bar; stat figures as tinted tiles with a colour marker
+- [x] `npm run check` and screenshots, light and dark
+
+## Review
+
+- Customer dashboard only (`dashboard-page.tsx`, `delivery-card.tsx`, two panel utilities and two hero tokens in `index.css`); the admin dashboard and the chart are as before.
+- Checked on a temporary harness page with made-up figures (removed afterwards), light and dark. Not committed, not deployed.

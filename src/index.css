@@ -52,6 +52,10 @@
   --line: #e4e4e0;
   --line-soft: #eeeeeb;
 
+  /* The dashboard's balance card: iPAB blue with white text in both themes. */
+  --hero-from: #0a3fbf;
+  --hero-to: #2f7cf6;
+
   /* The phone in the composer preview: a black handset in both themes, its screen as iOS light or dark. */
   --phone-bezel: #1c1c1e;
   --phone-edge: #48484a;
@@ -152,6 +156,9 @@
     --raised-strong: #2d2d2a;
     --line: #34342f;
     --line-soft: #2a2a27;
+
+    --hero-from: #0b2f7d;
+    --hero-to: #1a56cc;
 
     --phone-screen: #000000;
     --phone-bubble: #26252a;
@@ -317,6 +324,23 @@
 @utility glass-panel {
   background: var(--surface);
   border: 1px solid var(--line);
+  box-shadow: var(--shadow-xs);
+}
+
+/* iPAB blue with the logo's rings in the corner; white text goes on it. */
+@utility hero-panel {
+  color: #ffffff;
+  background:
+    radial-gradient(circle at calc(100% - 2.25rem) 2.5rem, transparent 0 1.4rem, rgb(255 255 255 / 0.14) 1.45rem 2.2rem, transparent 2.25rem 3.3rem, rgb(255 255 255 / 0.09) 3.35rem 4.3rem, transparent 4.35rem 5.7rem, rgb(255 255 255 / 0.05) 5.75rem 7rem, transparent 7.05rem),
+    linear-gradient(135deg, var(--hero-from), var(--hero-to));
+  border: 1px solid transparent;
+  box-shadow: 0 10px 24px -14px var(--hero-from);
+}
+
+/* A panel washed with the lightest brand tint from one corner. */
+@utility tint-panel {
+  background: linear-gradient(135deg, var(--brand-100), var(--surface) 65%);
+  border: 1px solid var(--brand-200);
   box-shadow: var(--shadow-xs);
 }
 
