@@ -52,6 +52,14 @@
   --line: #e4e4e0;
   --line-soft: #eeeeeb;
 
+  /* The phone in the composer preview: a black handset in both themes, its screen as iOS light or dark. */
+  --phone-bezel: #1c1c1e;
+  --phone-edge: #48484a;
+  --phone-screen: #ffffff;
+  --phone-bubble: #e9e9eb;
+  --phone-ink: #000000;
+  --phone-meta: #6e6e73;
+
   /* Dashboard KPI tiles. */
   --kpi-1: #075985;
   --kpi-2: #3730a3;
@@ -145,6 +153,11 @@
     --line: #34342f;
     --line-soft: #2a2a27;
 
+    --phone-screen: #000000;
+    --phone-bubble: #26252a;
+    --phone-ink: #ffffff;
+    --phone-meta: #98989f;
+
     /* Light tints: icons on a /10 tint; the superadmin tiles use a /20 tint under white text. */
     --kpi-1: #6cb8e6;
     --kpi-2: #a09ef2;
@@ -210,6 +223,12 @@
   --color-surface: var(--surface);
   --color-raised: var(--raised);
   --color-raised-strong: var(--raised-strong);
+  --color-phone-bezel: var(--phone-bezel);
+  --color-phone-edge: var(--phone-edge);
+  --color-phone-screen: var(--phone-screen);
+  --color-phone-bubble: var(--phone-bubble);
+  --color-phone-ink: var(--phone-ink);
+  --color-phone-meta: var(--phone-meta);
   --color-kpi-1: var(--kpi-1);
   --color-kpi-2: var(--kpi-2);
   --color-kpi-3: var(--kpi-3);
